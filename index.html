@@ -74,7 +74,7 @@
     .aviso { margin-top: 30px; font-size: 0.85em; color: #999; line-height: 1.5; }
     
     .seletor-cor { background: #eee; padding: 10px; border-radius: 8px; display: inline-flex; gap: 10px; margin-bottom: 15px; align-items: center; }
-    .btn-cor { width: 25px; height: 25px; border-radius: 50%; cursor: pointer; border: 2px solid white; box-shadow: 0 2px 4px rgba(0,0,0,0.2); }
+    .btn-cor { width: 25px; height: 25px; min-width: 25px; padding: 0; margin-top: 0; border-radius: 50%; cursor: pointer; border: 2px solid white; box-shadow: 0 2px 4px rgba(0,0,0,0.2); }
 
     .legenda-extra {
         font-size: 0.78em;
@@ -166,15 +166,15 @@
 <div class="container">
     <div class="seletor-cor">
         <span style="font-size: 0.8em; color: #666; font-weight: bold;">Tema:</span>
-        <div class="btn-cor" style="background: #b76e79;" onclick="mudarTema('')" title="Clássico Rosé"></div>
-        <div class="btn-cor" style="background: #4a7c9d;" onclick="mudarTema('tema-azul')" title="Sobriedade Azul"></div>
-        <div class="btn-cor" style="background: #6c757d;" onclick="mudarTema('tema-cinza')" title="Minimalista Cinza"></div>
+        <button type="button" class="btn-cor" style="background: #b76e79;" onclick="mudarTema('')" title="Clássico Rosé" aria-label="Tema Clássico Rosé"></button>
+        <button type="button" class="btn-cor" style="background: #4a7c9d;" onclick="mudarTema('tema-azul')" title="Sobriedade Azul" aria-label="Tema Sobriedade Azul"></button>
+        <button type="button" class="btn-cor" style="background: #6c757d;" onclick="mudarTema('tema-cinza')" title="Minimalista Cinza" aria-label="Tema Minimalista Cinza"></button>
     </div>
 
     <h1>🌸 Calculadora de Pensão Alimentícia</h1>
     <div class="subtitulo">Calcule o valor estimado da pensão</div>
 
-    <label>Base do cálculo:</label>
+    <label for="base">Base do cálculo:</label>
     <select id="base" onchange="toggleCampos()">
         <option value="minimo">Salário Mínimo Vigente</option>
         <option value="rendimentos">Rendimentos do Pagador</option>
@@ -182,8 +182,8 @@
     <div id="sm-status" class="legenda-extra">Verificando dados (offline ou online)...</div>
 
     <div id="campo-salario" style="display:none;">
-        <label>Rendimento Bruto (R$ - Salário sem descontos):</label>
-        <input type="number" id="valor_base" placeholder="0.00" step="0.01">
+        <label for="valor_base">Rendimento Bruto (R$ - Salário sem descontos):</label>
+        <input type="number" id="valor_base" inputmode="decimal" placeholder="0.00" step="0.01" min="0">
 
         <div class="checkbox-container" style="margin-bottom: 4px;">
             <input type="checkbox" id="descontosLegais" onchange="document.getElementById('opcoes-desconto').style.display = this.checked ? 'block' : 'none'">
@@ -204,17 +204,17 @@
             </div>
 
             <div id="campos-manuais" style="display:none; margin-top: 10px; padding: 15px; background: rgba(0,0,0,0.03); border-radius: 8px; border: 1px dashed var(--color-secondary);">
-                <label style="font-size: 0.8em; margin-top: 0;">Valor do INSS (R$):</label>
-                <input type="number" id="manual_inss" placeholder="0.00" step="0.01">
+                <label for="manual_inss" style="font-size: 0.8em; margin-top: 0;">Valor do INSS (R$):</label>
+                <input type="number" id="manual_inss" inputmode="decimal" placeholder="0.00" step="0.01" min="0">
                 
-                <label style="font-size: 0.8em; margin-top: 10px;">Valor do IRPF (R$):</label>
-                <input type="number" id="manual_irpf" placeholder="0.00" step="0.01">
+                <label for="manual_irpf" style="font-size: 0.8em; margin-top: 10px;">Valor do IRPF (R$):</label>
+                <input type="number" id="manual_irpf" inputmode="decimal" placeholder="0.00" step="0.01" min="0">
             </div>
         </div>
     </div>
 
-    <label>Porcentagem da Pensão (%):</label>
-    <input type="number" id="porcentagem" placeholder="Ex: 30" step="0.1">
+    <label for="porcentagem">Porcentagem da Pensão (%):</label>
+    <input type="number" id="porcentagem" inputmode="decimal" placeholder="Ex: 30" step="0.1" min="0.1" max="100">
 
     <div id="campo-extras" style="display:none;">
         <div class="checkbox-container" style="margin-bottom: 5px;"> 
@@ -226,13 +226,13 @@
         </p>
     </div>
 
-    <button onclick="calcular()">Calcular Agora</button>
+    <button type="button" onclick="calcular()">Calcular Agora</button>
 
     <div id="resultado" class="resultado"></div>
     
     <div id="botoes-acao" class="botoes-acao">
-        <button id="btnWhats" onclick="enviarWhatsApp()">📲 Enviar no WhatsApp</button>
-        <button id="btnCopiar" onclick="copiarResultado()">📋 Copiar Resultado</button>
+        <button type="button" id="btnWhats" onclick="enviarWhatsApp()">📲 Enviar no WhatsApp</button>
+        <button type="button" id="btnCopiar" onclick="copiarResultado()">📋 Copiar Resultado</button>
     </div>
 
     <div class="aviso">
@@ -275,9 +275,10 @@
             atualizarDisplaySM("Padrão 2026");
         }
 
+        const controller = new AbortController();
+        const idTimer = setTimeout(() => controller.abort(), 1500);
+
         try {
-            const controller = new AbortController();
-            setTimeout(() => controller.abort(), 1500);
             const res = await fetch('https://api.bcb.gov.br/dados/serie/bcdata.sgs.1619/dados/ultimos/1?formato=json', { signal: controller.signal });
             const d = await res.json();
             if(d && d[0]) {
@@ -287,6 +288,8 @@
             }
         } catch (e) {
             console.log("Modo offline ativo ou timeout na API do Banco Central.");
+        } finally {
+            clearTimeout(idTimer);
         }
     }
 
@@ -324,6 +327,11 @@
             return; 
         }
 
+        if(porcento > 100) {
+            alert("A porcentagem da pensão não pode ultrapassar 100%.");
+            return;
+        }
+
         let valorCalculo = valorBruto;
         let detalheWhats = "";
         let detalhePlano = "";
@@ -336,6 +344,15 @@
             if (manualAtivo) {
                 inss = parseFloat(document.getElementById('manual_inss').value) || 0;
                 irpf = parseFloat(document.getElementById('manual_irpf').value) || 0;
+
+                if (inss < 0 || irpf < 0) {
+                    alert("Os valores de INSS e IRPF não podem ser negativos.");
+                    return;
+                }
+                if ((inss + irpf) >= valorBruto) {
+                    alert("A soma dos descontos (INSS + IRPF) não pode ser igual ou maior que o rendimento bruto.");
+                    return;
+                }
             } else {
                 // Tabela Progressiva INSS 2026 (Base R$ 1.621,00)
                 if (valorBruto <= 1621.00) {
@@ -472,15 +489,6 @@
     }
 
     if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.register('sw.js')
-        .then(() => console.log("Calculadora pronta para uso offline!"))
-        .catch((err) => console.log("Erro ao registrar modo offline:", err));
-    }
-
-    carregarTemaSalvo();
-    buscarSM();
-
-    if ('serviceWorker' in navigator) {
         let atualizando = false;
         navigator.serviceWorker.addEventListener('controllerchange', () => {
             if (!atualizando) {
@@ -494,7 +502,8 @@
             .catch((err) => console.log("Erro ao registrar modo offline:", err));
     }
 
-
+    carregarTemaSalvo();
+    buscarSM();
 </script>
 </body>
 </html>
