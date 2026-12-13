@@ -1,35 +1,48 @@
-const CACHE_NAME = 'calculadora-belizza-v1';
+const CACHE_NAME = 'calculadora-belizza-v2';
 const ASSETS = [
   './',
   './index.html',
-  'https://fonts.googleapis.com/css2?family=Satisfy&display=swap'
+  './manifest.json',
+  './icon.png'
 ];
 
-// Instalação: Salva os arquivos no cache do celular
 self.addEventListener('install', (event) => {
+  self.skipWaiting();
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => {
-      return cache.addAll(ASSETS);
-    })
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS))
   );
 });
 
-// Ativação: Limpa caches antigos se houver atualização
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((keys) => {
-      return Promise.all(
+    caches.keys().then((keys) =>
+      Promise.all(
         keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))
-      );
-    })
+      )
+    ).then(() => self.clients.claim())
   );
 });
 
-// Estratégia: Tenta buscar na rede, se falhar (offline), busca no cache
 self.addEventListener('fetch', (event) => {
+  if (event.request.method !== 'GET') return;
+
+  // Não intercepta Google Analytics nem API do Banco Central
+  if (
+    event.request.url.includes('googletagmanager.com') ||
+    event.request.url.includes('api.bcb.gov.br')
+  ) {
+    return;
+  }
+
   event.respondWith(
-    fetch(event.request).catch(() => {
-      return caches.match(event.request);
-    })
+    fetch(event.request)
+      .then((response) => {
+        if (response && response.status === 200) {
+          const clone = response.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+        }
+        return response;
+      })
+      .catch(() => caches.match(event.request))
   );
 });
