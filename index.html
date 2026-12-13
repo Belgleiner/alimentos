@@ -214,7 +214,7 @@
     </div>
 
     <label for="porcentagem">Porcentagem da Pensão (%):</label>
-    <input type="number" id="porcentagem" inputmode="decimal" placeholder="Ex: 30" step="0.1" min="0.1" max="100">
+    <input type="number" id="porcentagem" inputmode="decimal" placeholder="Ex: 30 (ou 150 para 1,5 SM)" step="0.1" min="0.1">
 
     <div id="campo-extras" style="display:none;">
         <div class="checkbox-container" style="margin-bottom: 5px;"> 
@@ -327,8 +327,8 @@
             return; 
         }
 
-        if(porcento > 100) {
-            alert("A porcentagem da pensão não pode ultrapassar 100%.");
+        if(baseTipo === 'rendimentos' && porcento > 100) {
+            alert("Quando calculada sobre os rendimentos do pagador, a porcentagem não pode ultrapassar 100%.");
             return;
         }
 
