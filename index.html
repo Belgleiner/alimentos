@@ -479,6 +479,22 @@
 
     carregarTemaSalvo();
     buscarSM();
+
+    if ('serviceWorker' in navigator) {
+        let atualizando = false;
+        navigator.serviceWorker.addEventListener('controllerchange', () => {
+            if (!atualizando) {
+                atualizando = true;
+                window.location.reload();
+            }
+        });
+
+        navigator.serviceWorker.register('sw.js')
+            .then(() => console.log("Calculadora pronta para uso offline!"))
+            .catch((err) => console.log("Erro ao registrar modo offline:", err));
+    }
+
+
 </script>
 </body>
 </html>
