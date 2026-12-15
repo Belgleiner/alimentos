@@ -52,7 +52,7 @@
     .container { background: var(--bg-container); max-width: 600px; margin: auto; padding: 30px; border-radius: 18px; box-shadow: 0 8px 25px rgba(0,0,0,0.1); border-top: 6px solid var(--color-primary); }
     h1 { color: var(--color-primary); margin-bottom: 5px; font-size: 1.8em; }
     .subtitulo { font-size: 0.9em; color: #888; margin-bottom: 20px; }
-    .satisfy { font-family: 'Satisfy', cursive; font-size: 1.1em; color: var(--color-primary); }
+    .satisfy { font-family: 'Satisfy', cursive; font-size: 1.15em; color: var(--color-primary); }
     label { display: block; margin-top: 15px; text-align: left; font-weight: bold; color: var(--text-label); }
     select, input { width: 100%; padding: 12px; margin-top: 5px; border-radius: 8px; border: 1px solid var(--border-color); box-sizing: border-box; font-size: 16px; }
     
@@ -73,8 +73,44 @@
 
     .aviso { margin-top: 30px; font-size: 0.85em; color: #999; line-height: 1.5; }
     
-    .seletor-cor { background: #eee; padding: 10px; border-radius: 8px; display: inline-flex; gap: 10px; margin-bottom: 15px; align-items: center; }
-    .btn-cor { width: 25px; height: 25px; min-width: 25px; padding: 0; margin-top: 0; border-radius: 50%; cursor: pointer; border: 2px solid white; box-shadow: 0 2px 4px rgba(0,0,0,0.2); }
+    /* Barra superior com seletor de cor + botão instalar */
+    .barra-topo {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 15px;
+    }
+
+    .seletor-cor { background: #eee; padding: 8px 12px; border-radius: 99px; display: inline-flex; gap: 10px; align-items: center; }
+    .btn-cor { width: 24px; height: 24px; min-width: 24px; padding: 0; margin-top: 0; border-radius: 50%; cursor: pointer; border: 2px solid white; box-shadow: 0 2px 4px rgba(0,0,0,0.2); }
+
+    /* Botão discreto de instalação do PWA no topo */
+    .btn-instalar-discreto {
+        display: none; /* Exibido via JS apenas se instalável e fora do modo app */
+        width: auto;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        margin: 0;
+        background: var(--bg-box);
+        color: var(--text-label);
+        border: 1.5px solid var(--color-secondary);
+        padding: 8px 14px;
+        border-radius: 99px;
+        font-size: 0.85rem;
+        font-weight: 700;
+        cursor: pointer;
+        font-family: inherit;
+        transition: all 0.2s ease;
+    }
+
+    .btn-instalar-discreto:hover {
+        background: var(--color-primary);
+        color: #ffffff;
+        border-color: var(--color-primary);
+    }
 
     .legenda-extra {
         font-size: 0.78em;
@@ -149,6 +185,57 @@
 
     input:checked + .slider { background-color: var(--color-primary); }
     input:checked + .slider:before { transform: translateX(20px); }
+
+    /* Modal de instrução para iOS (Safari) */
+    .modal-ios-overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.45);
+        z-index: 9998;
+        justify-content: center;
+        align-items: center;
+        padding: 16px;
+    }
+
+    .modal-ios-box {
+        background: #ffffff;
+        border-radius: 16px;
+        max-width: 390px;
+        width: 100%;
+        padding: 22px;
+        text-align: left;
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.2);
+        border-top: 5px solid var(--color-primary);
+        font-size: 0.95rem;
+        color: var(--text-main);
+    }
+
+    .modal-ios-box h3 {
+        margin: 0 0 10px 0;
+        color: var(--color-primary);
+        font-size: 1.12rem;
+    }
+
+    .modal-ios-box ol {
+        margin: 0 0 16px 0;
+        padding-left: 20px;
+        line-height: 1.65;
+    }
+
+    .btn-fechar-ios {
+        width: 100%;
+        margin-top: 0;
+        padding: 12px;
+        border: none;
+        border-radius: 10px;
+        background: var(--color-primary);
+        color: #ffffff;
+        font-weight: 700;
+        font-size: 0.95rem;
+        cursor: pointer;
+        font-family: inherit;
+    }
 </style>
 
     <link rel="manifest" href="manifest.json">
@@ -164,11 +251,17 @@
 <body>
 
 <div class="container">
-    <div class="seletor-cor">
-        <span style="font-size: 0.8em; color: #666; font-weight: bold;">Tema:</span>
-        <button type="button" class="btn-cor" style="background: #b76e79;" onclick="mudarTema('')" title="Clássico Rosé" aria-label="Tema Clássico Rosé"></button>
-        <button type="button" class="btn-cor" style="background: #4a7c9d;" onclick="mudarTema('tema-azul')" title="Sobriedade Azul" aria-label="Tema Sobriedade Azul"></button>
-        <button type="button" class="btn-cor" style="background: #6c757d;" onclick="mudarTema('tema-cinza')" title="Minimalista Cinza" aria-label="Tema Minimalista Cinza"></button>
+    <div class="barra-topo">
+        <div class="seletor-cor">
+            <span style="font-size: 0.8em; color: #666; font-weight: bold;">Tema:</span>
+            <button type="button" class="btn-cor" style="background: #b76e79;" onclick="mudarTema('')" title="Clássico Rosé" aria-label="Tema Clássico Rosé"></button>
+            <button type="button" class="btn-cor" style="background: #4a7c9d;" onclick="mudarTema('tema-azul')" title="Sobriedade Azul" aria-label="Tema Sobriedade Azul"></button>
+            <button type="button" class="btn-cor" style="background: #6c757d;" onclick="mudarTema('tema-cinza')" title="Minimalista Cinza" aria-label="Tema Minimalista Cinza"></button>
+        </div>
+
+        <button type="button" id="btnInstalarApp" class="btn-instalar-discreto" onclick="instalarApp()">
+            📲 Salvar como app
+        </button>
     </div>
 
     <h1>🌸 Calculadora de Pensão Alimentícia</h1>
@@ -241,7 +334,71 @@
     </div>
 </div>
 
+<!-- Modal de instrução para iOS (iPhone / iPad) -->
+<div id="modalIOS" class="modal-ios-overlay" onclick="fecharModalIOS(event)">
+    <div class="modal-ios-box">
+        <h3>📲 Salvar na tela inicial (iPhone/iPad)</h3>
+        <p style="margin-top: 0;">Para usar a Calculadora de Pensão como um aplicativo no seu aparelho:</p>
+        <ol>
+            <li>Toque no ícone de <strong>Compartilhar</strong> (quadrado com seta para cima) na barra do Safari.</li>
+            <li>Role as opções e toque em <strong>"Adicionar à Tela de Início"</strong>.</li>
+            <li>Confirme tocando em <strong>"Adicionar"</strong>.</li>
+        </ol>
+        <button type="button" class="btn-fechar-ios" onclick="fecharModalIOS()">Entendi</button>
+    </div>
+</div>
+
 <script>
+    // --- CONTROLE DE INSTALAÇÃO DISCRETA ---
+    let eventoInstalacaoPWA = null;
+
+    function estaEmModoApp() {
+        return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    }
+
+    function ehDispositivoIOS() {
+        return /iphone|ipad|ipod/i.test(window.navigator.userAgent);
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        eventoInstalacaoPWA = e;
+        if (!estaEmModoApp()) {
+            document.getElementById('btnInstalarApp').style.display = 'inline-flex';
+        }
+    });
+
+    window.addEventListener('appinstalled', () => {
+        eventoInstalacaoPWA = null;
+        document.getElementById('btnInstalarApp').style.display = 'none';
+    });
+
+    async function instalarApp() {
+        if (eventoInstalacaoPWA) {
+            eventoInstalacaoPWA.prompt();
+            const escolha = await eventoInstalacaoPWA.userChoice;
+            if (escolha.outcome === 'accepted') {
+                document.getElementById('btnInstalarApp').style.display = 'none';
+            }
+            eventoInstalacaoPWA = null;
+        } else if (ehDispositivoIOS()) {
+            document.getElementById('modalIOS').style.display = 'flex';
+        }
+    }
+
+    function fecharModalIOS(event) {
+        if (!event || event.target.id === 'modalIOS') {
+            document.getElementById('modalIOS').style.display = 'none';
+        }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+        if (ehDispositivoIOS() && !estaEmModoApp()) {
+            document.getElementById('btnInstalarApp').style.display = 'inline-flex';
+        }
+    });
+
+    // --- FUNÇÕES ORIGINAIS ---
     let smOficial = 1621.00; // Valor base supletivo vigente (2026)
 
     function mudarTema(classeTema) {
